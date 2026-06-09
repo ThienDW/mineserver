@@ -1,0 +1,70 @@
+- name: Setup Minecraft Server
+  hosts: minecraft
+  become: yes
+
+  tasks:
+    - name: Install base tools
+      yum:
+        name:
+          - wget
+          - tar
+        state: present
+
+    - name: Download Java 25
+      get_url:
+        url: "https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.tar.gz"
+        dest: /opt/jdk-25.tar.gz
+
+    - name: Extract Java 25
+      unarchive:
+        src: /opt/jdk-25.tar.gz
+        dest: /opt
+        remote_src: yes
+
+    - name: Set Java 25
+      alternatives:
+        name: java
+        link: /usr/bin/java
+        path: /opt/jdk-25*/bin/java
+
+    - name: Create server directory
+      file:
+        path: /opt/minecraft
+        state: directory
+
+    - name: Download Minecraft server
+      get_url:
+        url: "https://piston-data.mojang.com/v1/objects/97ccd4c0ed3f81bbb7bfacddd1090b0c56f9bc51/server.jar"
+        dest: /opt/minecraft/server.jar
+
+    - name: Accept EULA
+      copy:
+        dest: /opt/minecraft/eula.txt
+        content: "eula=true"
+
+    - name: Create systemd service
+      copy:
+        dest: /etc/systemd/system/minecraft.service
+        content: |
+          [Unit]
+          Description=Minecraft Server
+          After=network.target
+
+          [Service]
+          WorkingDirectory=/opt/minecraft
+          ExecStart=/usr/bin/java -Xmx1G -Xms1G -jar server.jar nogui
+          Restart=always
+          User=ec2-user
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Reload systemd
+      systemd:
+        daemon_reload: yes
+
+    - name: Enable and start Minecraft
+      systemd:
+        name: minecraft
+        enabled: yes
+        state: started
