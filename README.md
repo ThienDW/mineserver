@@ -1,6 +1,6 @@
-#Hello and welcome to your first minecraft server! Our goal here is to build the infrastructure for getting your server launched. 
+# Hello and welcome to your first minecraft server! Our goal here is to build the infrastructure for getting your server launched. 
 
-#To start, make sure you have the following installed:
+# To start, make sure you have the following installed:
 
 Git
 Terraform
